@@ -16,6 +16,13 @@ jobs:
         run: docker build -t lora-hw .
       - name: Export and validate
         run: docker run --rm -v "${{ github.workspace }}:/work" lora-hw
+      - name: Upload PDFs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: pdfs-${{ github.sha }}
+          path: output/pdf/
+          if-no-files-found: warn
       - name: Upload outputs and validation reports
         if: always()
         uses: actions/upload-artifact@v6
