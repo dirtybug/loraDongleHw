@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/dotnet/runtime:10.0-noble
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG CMSIS_REF=v6.4.0
+ARG RTX_REF=v5.9.0
+ARG RENODE_VERSION=1.17.1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates git wget python3 cppcheck gcc-arm-none-eabi binutils-arm-none-eabi \
+    libnewlib-arm-none-eabi \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN git clone --depth 1 --branch "${CMSIS_REF}" https://github.com/ARM-software/CMSIS_6.git /opt/CMSIS_6 \
+    && git clone --depth 1 --branch "${RTX_REF}" https://github.com/ARM-software/CMSIS-RTX.git /opt/CMSIS-RTX
+
+RUN wget -q "https://github.com/renode/renode/releases/download/v${RENODE_VERSION}/renode-${RENODE_VERSION}.linux-dotnet.tar.gz" -O /tmp/renode.tar.gz \
+    && tar -xzf /tmp/renode.tar.gz -C /opt \
+    && rm /tmp/renode.tar.gz
+
+ENV CMSIS_6_ROOT=/opt/CMSIS_6
+ENV CMSIS_RTX_ROOT=/opt/CMSIS-RTX
+ENV RENODE_ROOT=/opt/renode_1.17.1--dotnet
+ENV RENODE_PLATFORM_FILE=/opt/renode_1.17.1--dotnet/platforms/cpus/stm32g0.repl
+ENV PATH=/opt/renode_1.17.1--dotnet:$PATH
+WORKDIR /repo
+
+RUN renode -v && test -f "$RENODE_PLATFORM_FILE"

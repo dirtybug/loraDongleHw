@@ -1,5 +1,7 @@
 # R2-DEV Design Review Status
 
+> Historical checklist from the STM32U073 programmer design. Use the FT232H bring-up checks in ../Requirements.md for the current programmer revision.
+
 > **Status:** Native KiCad 8 schematic (`KiCad/LoRa_DualBand.kicad_sch`), custom verified libraries (`LoRa_DualBand_Custom.*`), BOM (`Manufacturing/BOM_PCBWay_DRAFT.csv`, 0 TBD MPNs), and initial 4-layer routed PCB (`KiCad/LoRa_DualBand.kicad_pcb`) are complete. **Not yet approved for fabrication** until manual KiCad routing polish (45 remaining unrouted signal pairs + differential/RF tuning) and CI `kicad-cli` ERC/DRC verification pass.
 
 - [x] Confirm exact RF module MPNs (`E22-400M22S` SX1268 433 MHz, `E22-900M22S` SX1262 868 MHz), Top-View land pattern (`Ebyte_E22-M22S_14x20mm`), opposite-edge SMAs (`J2` top, `J3` bottom), and independent RF filtering (`FL1` `LFCN-490+` LPF 433 MHz; `FL2` `HFCN-740+` + `FL3` `LFCN-900+` bidirectional 7 W BPF 868 MHz).

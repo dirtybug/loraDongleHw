@@ -1,5 +1,7 @@
 # Checklist de Engenharia — Versão DEV (`LoRa DualBand R2-DEV`)
 
+> Historical checklist from the STM32U073 programmer design. Use the FT232H bring-up checks in ../Requirements.md for the current programmer revision.
+
 > **Objetivo:** Validar integralmente a revisão **DEV** (protótipo de desenvolvimento/bancada) antes de gerar Gerbers, BOM e Pick-and-Place para fabrico.  
 > **Regra de ouro:** Nenhum item passa por suposição — cada caixa `[x]` corresponde a verificação direta no esquemático nativo (`KiCad/LoRa_DualBand.kicad_sch`), PCB (`KiCad/LoRa_DualBand.kicad_pcb`), biblioteca (`KiCad/Libraries/LoRa_DualBand_Custom.*`), datasheet oficial ou ensaio de bancada.  
 > **Última auditoria:** Revisão **R2-DEV completa em KiCad 8 nativo** — `226` símbolos (`214` componentes físicos + `12` `PWR_FLAG`), `0` TBD na BOM, `0` erros ERC internos, `0` sobreposições de courtyard na PCB 4 camadas, sequenciador dedicado **`U13` (`TPS3839K33DBZR`, atraso `200 ms` dependente de `DBG_3V3`)** para `U8`/`U11`, capacitância `VBUS` da variante Basic reduzida para `5.8 µF ≤ 10 µF`, filtros RF dedicados (`FL1` `LFCN-490+` + `FL2` `HFCN-740+` + `FL3` `LFCN-900+`), e SMAs em arestas opostas (`J2` topo / `J3` fundo).
