@@ -7,8 +7,14 @@ KiCad/*.bak
 KiCad/*.zip
 KiCad/_restore_backup_*/
 KiCad/report.txt
-sw/.mxproject
-sw/MDK-ARM/LoRa_DualBand/
-sw/MDK-ARM/*.uvoptx
-sw/MDK-ARM/*.uvguix.*
+# Software/firmware lives in a separate repository
+sw/
+.github/workflows/firmware.yml
+ci/Dockerfile.firmware
+ci/Dockerfile.firmware.dockerignore
+ci/EMULATION.md
+ci/cppcheck-platform.xml
+ci/firmware.py
+ci/misra.suppress
+
 

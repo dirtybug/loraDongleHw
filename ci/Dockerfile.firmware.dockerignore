@@ -1,7 +1,0 @@
-**
-!sw/
-!sw/**
-!ci/
-!ci/firmware.py
-!ci/cppcheck-platform.xml
-!ci/misra.suppress
