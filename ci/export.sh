@@ -11,8 +11,8 @@ kicad-cli sch export pdf -o output/pdf/schematic.pdf "$SCH" || failed=1
 kicad-cli pcb export pdf --layers F.Fab,F.Silkscreen,Edge.Cuts -o output/pdf/pcb-top.pdf "$PCB" || failed=1
 kicad-cli pcb export pdf --layers B.Cu,B.Silkscreen,Edge.Cuts -o output/pdf/pcb-bottom.pdf "$PCB" || failed=1
 python3 ci/bom_pdf.py || failed=1
-kicad-cli sch erc --exit-code-violations -o output/checks/erc.txt "$SCH" || failed=1
-kicad-cli pcb drc --exit-code-violations -o output/checks/drc.txt "$PCB" || failed=1
+kicad-cli sch erc --severity-error --exit-code-violations -o output/checks/erc.txt "$SCH" || failed=1
+kicad-cli pcb drc --severity-error --schematic-parity --exit-code-violations -o output/checks/drc.txt "$PCB" || failed=1
 if [[ ! -f Manufacturing/APPROVED ]] || ! grep -q '(footprint ' "$PCB" || ! grep -q '(segment ' "$PCB"; then
   echo "DRAFT ONLY: fabrication blocked; no approved routed native design." | tee output/checks/status.txt
   exit "$failed"

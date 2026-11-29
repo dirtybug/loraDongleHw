@@ -11,14 +11,14 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build KiCad container
         run: docker build -t lora-hw .
       - name: Export and validate
         run: docker run --rm -v "${{ github.workspace }}:/work" lora-hw
       - name: Upload outputs and validation reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: hardware-${{ github.sha }}
           path: output/
