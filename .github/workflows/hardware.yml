@@ -2,25 +2,30 @@ name: Hardware export
 on:
   pull_request:
     branches: [main]
-    types: [closed]
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   export:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    if: github.event_name == 'workflow_dispatch' || github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+      - uses: actions/checkout@v6
       - name: Build KiCad container
         run: docker build -t lora-hw .
       - name: Export and validate
         run: docker run --rm -v "${{ github.workspace }}:/work" lora-hw
+      - name: Upload PDFs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: pdfs-${{ github.sha }}
+          path: output/pdf/
+          if-no-files-found: warn
       - name: Upload outputs and validation reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: hardware-${{ github.sha }}
           path: output/

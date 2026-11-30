@@ -2,3 +2,21 @@ output/
 *-backups/
 *.kicad_prl
 *.lck
+__pycache__/
+*.pyc
+KiCad/.history/
+KiCad/*.bak
+KiCad/*.zip
+KiCad/_restore_backup_*/
+KiCad/report.txt
+# Software/firmware lives in a separate repository
+sw/
+.github/workflows/firmware.yml
+ci/Dockerfile.firmware
+ci/Dockerfile.firmware.dockerignore
+ci/EMULATION.md
+ci/cppcheck-platform.xml
+ci/firmware.py
+ci/misra.suppress
+
+

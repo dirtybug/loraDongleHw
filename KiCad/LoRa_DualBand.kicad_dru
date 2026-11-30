@@ -1,0 +1,12 @@
+(version 1)
+
+# Intentional copper-to-edge = 0 mm strictly for the edge-launch RF SMA connector pads
+# J2 (433 MHz) and J3 (868 MHz) — Amphenol 132289 edge-mount geometry.
+# All other copper on the board keeps the global 0.35 mm minimum edge clearance.
+# Manufacturing note: confirm flush edge-launch SMA pads (no copper pullback at board edge)
+# with PCBWay prior to Gerber fabrication.
+(rule "SMA_EdgeLaunch_J2_J3"
+    (constraint edge_clearance)
+    (severity ignore)
+    (condition "(A.memberOfFootprint('J2') || A.memberOfFootprint('J3')) && A.Type == 'Pad' && B.Layer == 'Edge.Cuts'")
+)
