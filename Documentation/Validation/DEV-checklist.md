@@ -43,7 +43,7 @@
 - [x] **Numeração anti-horária em Top View (`F.Cu`)** confirmada em todos os QFP/QFN (`U1`, `U2`, `U6`, `U7`, `U10`) usando footprints oficiais KiCad e land pattern `TI_VQFN-HR-12_2.0x2.5mm_RUX`.
 - [x] **Módulos RF `U3`/`U4` (`E22`)**: 22 pinos (incluindo gap de `5.588 mm` entre pinos 3–4 e 19–20) e pino 21 (`ANT`) conferidos em vista de topo (*Top View*).
 - [x] **USB-C Macho (`J1`)**: `Connector_USB:USB_C_Plug_JAE_DX07P024AJ1` (plug macho oficial KiCad) com `CC` apenas em `A5` (`R1 = 5.1 kΩ`) e `D+/D-` em `A6/A7`.
-- [ ] **Exposed Pads (`EP`)** em `U6` (`USB2422`) e `U10` (`TPS2121RUXR`): confirmar no KiCad PCB Editor a segmentação da pasta (`50–70%`) e adicionar vias térmicas dedicadas sob `U6` pad 25.
+- [ ] **Exposed Pads (`EP`)** em `U6` (`USB2422`) e `U10` (`TPS2121RUXR`): confirmar no KiCad PCB Editor a segmentação da pasta (`50–70%`). A via GND atual sob `U6` pad 25, em aproximadamente `(94.375, 73.125)`, atravessa uma abertura de pasta; não adicionar vias abertas adicionais. Resolver explicitamente por VIPPO/resina + copper cap ou redesenhar o pad, as janelas de pasta e a ligação térmica conforme [issue #2](https://github.com/dirtybug/loraDongleHw/issues/2).
 - [x] **Espessura do PCB (`1.6 mm`)** configurada no stackup e compatível com `J1` (`DX07P024AJ1`) e `J2`/`J3` (`Amphenol 132289`).
 - [x] **Margens mecânicas & SMAs em lados opostos**: `0` sobreposições de courtyard (`OVERLAPS = 0`); `J2` (433 MHz) na borda **superior** (`Y = 50.0 mm`, apontando para cima) e `J3` (868 MHz) na borda **inferior** (`Y = 85.0 mm`, apontando para baixo) — **`35 mm` de separação entre arestas opostas**, permitindo antenas articuladas a `90°`/polarização cruzada!
 - [ ] **Marcadores de Pino 1** na serigrafia (`F.SilkS`): inspecionar visualmente no KiCad que nenhum marcador fica tapado após montagem.
@@ -222,6 +222,20 @@
 - [x] **4× LEDs de estado**: `LED1` (Verde `3V3`), `LED2` (Âmbar `DBG_3V3`), `LED3` (Azul `MCU_LED`), `LED4` (Verde `PROBE_LED`).
 - [x] **3× Fiduciais globais assimétricos** (`FID1..FID3`, `Ø 1.0 mm` / abertura `Ø 2.0 mm`).
 - [x] **Serigrafia de bancada (`F.SilkS`)**: `LoRa DualBand R2-DEV`, `433 MHz LPF`, `868 MHz BPF`, `NO TX WITHOUT 50R LOAD`, `AUX 5V ONLY`, `DBG EN`.
+
+### 9.1 DFM — Via-in-Pad e Parecer CAM da PCBWay
+
+> **Bloqueador de fabrico — [issue #2](https://github.com/dirtybug/loraDongleHw/issues/2):** a PCBWay detetou vias em pads e recomendou enchimento com resina e cobertura de cobre para impedir que a pasta seja absorvida durante o reflow, reduzindo a solda disponível e provocando juntas frias.
+
+- [x] **Auditoria geométrica registada:** `793` vias totais; `223` vias únicas com o centro dentro do cobre de pads; `213` intersetam diretamente uma abertura `F.Paste`; aproximadamente `276` precisam de revisão conservadora quando se considera o furo de `0.25 mm` a tocar a borda da pasta.
+- [x] **Test points sem pasta identificados:** `TP12`, `TP18`, `TP20`, `TP26`, `TP30`, `TP36`, `TP37`, `TP38`, `TP40`, `TP41`. Se a CAM exigir ausência total de via-in-pad, converter estas construções SMD+via em pads PTH explícitos.
+- [ ] **Escolher e documentar o processo de fabrico:**
+  - **VIPPO:** manter a geometria, preencher com resina e aplicar copper cap às vias relevantes; registar as exceções e a especificação em `Manufacturing/README.md`.
+  - **Redesign sem VIPPO:** mover cada via para fora do pad e da abertura de pasta, ligar por dog-bone curto e manter pelo menos `0.15 mm` entre a borda de cobre do pad e a borda de cobre da via para formar uma ponte de máscara robusta.
+- [ ] **Não aceitar tenting como correção isolada:** a abertura de máscara do pad continua a expor o furo quando a via permanece dentro do pad.
+- [ ] **Rever individualmente as zonas críticas antes de mover vias:** `U6` exposed pad; RF (`C80`, `C82`, `C83`, `U17`); cristais (`Y1..Y4`); USB/high-speed (`U1`, `U2`, `U6`); pads dos módulos LoRa `U3`/`U4` (`17` colocações de risco de pasta).
+- [ ] **Critério de fecho:** nenhuma abertura de furação pode intersetar `F.Paste`, salvo local explicitamente aprovado como VIPPO; preencher zonas, executar DRC, regenerar Gerbers/pasta/furação/BOM/CPL, verificar a sobreposição `F.Paste + F.Cu + drill` no Gerber Viewer e obter nova aprovação CAM da PCBWay.
+
 - [ ] **Sequência de Bring-Up Seguro (na placa fabricada)**:
   - [ ] Passo 1: continuidade sem energia (`VBUS/SYS_5V/3V3/DBG_3V3 ↔ GND`).
   - [ ] Passo 2: fonte limitada a `100 mA`, remover `R_PWR_3V3`, validar `U5 = 3.31 V ±2%`.
@@ -241,6 +255,7 @@
 - [ ] **Criar o projeto STM32CubeMX** para `STM32G0B1RET6` (`U2`) e `STM32U073CCT6` (`U7`) para confirmar na prática todas as **4× USARTs com RTS/CTS + LPUART2, 2× SPI, canais DMA (`DMAMUX`) e interrupções `EXTI`**.
 - [ ] **Validar o routing diferencial USB de `90 Ω ±10%`** (largura/espaçamento no stackup real + *length matching* `≤ 0.15 mm` em `USB_DP/DM`, `HUB1_DP/DM`, `HUB2_DP/DM`).
 - [ ] **Adicionar / verificar via stitching nas zonas RF** (cerca central entre `U3`/`U4`, vias de guarda ao longo das pistas RF `50 Ω` e vias térmicas/GND sob `U6` e `FL1..FL3`).
+- [ ] **Fechar o bloqueador DFM via-in-pad [#2](https://github.com/dirtybug/loraDongleHw/issues/2)** e documentar em `Manufacturing/README.md` se a revisão usa VIPPO ou dog-bone sem vias nas aberturas de pasta.
 - [ ] **Confirmar a impedância de `50 Ω`** com o **stackup real da PCBWay** (recalcular largura + gap CPWG e ativar *Impedance Control* no fabrico — a largura preliminar de `0.35 mm` não garante `50 Ω` por si só!).
 - [ ] **Rever alimentação, isolamento (`U13` atraso `200 ms` → `U8`/`U11`) e consumo/inrush através do USB-C** (variantes **Basic** e **Full**, enumeração USB, corrente pré-enumeração `≤ 100 mA` e limite real de porta OTG do telemóvel).
 - [ ] **Inspecionar visualmente PDFs (esquemático + PCB Top/Bottom) e rotações CPL** no visualizador da PCBWay/JLCPCB antes de autorizar produção!
